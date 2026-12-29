@@ -334,16 +334,9 @@ startMusic();
     }, 1300);
   });
 
-  openLayer.addEventListener('click', () => {
-    const now = Date.now();
-
-    if (now - lastTap < 450) {
-      window.open(mapsURL, '_blank', 'noopener');
-      lastTap = 0;
-    } else {
-      lastTap = now;
-    }
-  });
+ openLayer.addEventListener('click', () => {
+  openMaps();
+});
 
 
 })();
