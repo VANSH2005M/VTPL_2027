@@ -1487,3 +1487,28 @@ main#main {
   height: 210px !important;
   object-fit: contain !important;
 }
+/* Co-Sponsor Logo Fix */
+
+#fest .sponsor-photo:has(img[src*="Dhudiben"]),
+#fest .sponsor-photo:has(img[src*="Monghiben"]) {
+  background: #ffffff !important;
+  display: grid;
+  place-items: center;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  overflow: hidden;
+  padding: 8px !important;
+  box-sizing: border-box;
+}
+
+#fest .sponsor-photo img[src*="Dhudiben"],
+#fest .sponsor-photo img[src*="Monghiben"] {
+  width: auto !important;
+  height: 100% !important;
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: contain !important;
+  clip-path: circle(45.2% at 50% 48.5%);
+  display: block;
+  margin: auto;
+}
