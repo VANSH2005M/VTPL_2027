@@ -261,16 +261,53 @@ makeCar($('#vp2'),tr2,$('#dots2'),3000);
     }
   }, 1500);
 })();
-/* music: real file if available, soft synthesized pad as fallback */
-const mu=$('#mu'),au=new Audio(CONFIG.musicUrl);au.loop=true;au.preload='none';let playing=false,ctx,pad_;
-function synth(){ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();const g=ctx.createGain();g.gain.value=0;g.connect(ctx.destination);
-  [261.63,329.63,392,523.25].forEach((f,i)=>{const o=ctx.createOscillator();o.type='sine';o.frequency.value=f;const l=ctx.createGain();l.gain.value=.05;o.connect(l);l.connect(g);o.start()});
-  g.gain.linearRampToValueAtTime(.6,ctx.currentTime+2);pad_=g}
-function setUI(p){playing=p;mu.classList.toggle('playing',p);mu.setAttribute('aria-pressed',p);mu.setAttribute('aria-label',p?'Pause music':'Play music')}
-mu.onclick=async()=>{
-  if(playing){au.pause();if(pad_)pad_.gain.value=0;setUI(false);return}
-  try{await au.play();setUI(true)}catch(e){try{if(!pad_)synth();else{ctx.resume();pad_.gain.value=.6}setUI(true);toast('Add /music/wedding.mp3 for your own song')}catch(_){toast('Music unavailable')}}};
+/* Music Autoplay */
+const mu = $('#mu');
+const au = new Audio(CONFIG.musicUrl);
 
+au.loop = true;
+au.preload = 'auto';
+
+let musicEnabled = true;
+
+function setUI() {
+  const playing = !au.paused;
+  mu.classList.toggle('playing', playing);
+  mu.setAttribute('aria-pressed', playing);
+  mu.setAttribute('aria-label', playing ? 'Pause music' : 'Play music');
+}
+
+async function startMusic() {
+  if (!musicEnabled) return;
+
+  try {
+    await au.play();
+    if (!musicEnabled) au.pause();
+  } catch (e) {}
+
+  setUI();
+}
+
+document.addEventListener('click', (e) => {
+  if (e.target.closest('#mu')) return;
+
+  if (musicEnabled && au.paused) {
+    startMusic();
+  }
+}, true);
+
+mu.onclick = () => {
+  if (!au.paused) {
+    musicEnabled = false;
+    au.pause();
+    setUI();
+  } else {
+    musicEnabled = true;
+    startMusic();
+  }
+};
+
+startMusic();
 /* VTPL 2027 - Map Curtain Reveal */
 (function () {
   const curtain = document.querySelector('#mapCurtain');
